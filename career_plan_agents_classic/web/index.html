@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Career Plan Agents — Demo Frontend</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 820px;
+           margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    h1 { font-size: 1.4rem; }
+    label { display: block; font-weight: 600; margin: .8rem 0 .2rem; }
+    input, textarea { width: 100%; padding: .5rem; border: 1px solid #8886; border-radius: 6px;
+                      font: inherit; background: transparent; color: inherit; }
+    textarea { min-height: 60px; }
+    button { margin-top: 1rem; padding: .6rem 1.2rem; border: 0; border-radius: 8px;
+             background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    #status { margin-top: 1rem; font-style: italic; }
+    pre { white-space: pre-wrap; background: #8881; padding: 1rem; border-radius: 8px;
+          margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>🧭 Career Plan Agents — Demo Frontend</h1>
+  <p>เรียก REST API ที่ <code>http://localhost:8000/career-plan</code> (ต้องรัน <code>uv run serve</code> ก่อน)</p>
+
+  <label>Target career</label>
+  <input id="target_career" value="Software Developer" />
+
+  <label>Learner profile</label>
+  <textarea id="learner_profile">A Computer Science student with basic skills in Python, HTML, JavaScript, and databases. Interested in becoming a Software Developer, but needs improvement in real-world project experience, teamwork, Git/GitHub, and system design.</textarea>
+
+  <label>Self assessment</label>
+  <textarea id="self_assessment">Python 3/5, HTML 3/5, JavaScript 2/5, Database 2/5, Git/GitHub 1/5, Web Development 2/5, Software Engineering 2/5, System Design 1/5, Problem Solving 3/5, Teamwork 3/5, Communication 3/5.</textarea>
+
+  <label>Required qualifications</label>
+  <textarea id="required_qualifications">Programming in Python or JavaScript, database knowledge, Git/GitHub, web application development, SDLC understanding, problem-solving, basic system design, teamwork, communication, and real-world project development skills.</textarea>
+
+  <button id="run">สร้างแผนพัฒนา (Generate Plan)</button>
+  <p id="status"></p>
+  <pre id="output" hidden></pre>
+
+  <script>
+    const API = "http://localhost:8000/career-plan";
+    const btn = document.getElementById("run");
+    const statusEl = document.getElementById("status");
+    const outEl = document.getElementById("output");
+
+    btn.addEventListener("click", async () => {
+      const payload = {
+        target_career: target_career.value,
+        learner_profile: learner_profile.value,
+        self_assessment: self_assessment.value,
+        required_qualifications: required_qualifications.value,
+      };
+      btn.disabled = true;
+      outEl.hidden = true;
+      statusEl.textContent = "⏳ กำลังรัน crew (ราว 1 นาทีกับ Gemini flash-lite)...";
+      const t0 = performance.now();
+      try {
+        const res = await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const secs = ((performance.now() - t0) / 1000).toFixed(1);
+        statusEl.textContent = `✅ เสร็จใน ${secs}s`;
+        outEl.textContent = data.report;
+        outEl.hidden = false;
+      } catch (e) {
+        statusEl.textContent = "❌ Error: " + e.message + " (API รันอยู่ไหม? เปิดด้วย uv run serve)";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+analyze_profile_task:
+  description: >
+    Analyze the learner profile: {learner_profile}.
+    The target career is {target_career}.
+    Identify strengths, weaknesses, and important career readiness issues.
+    Write your entire answer in Thai (ตอบเป็นภาษาไทยทั้งหมด).
+  expected_output: >
+    A structured summary of the learner profile, strengths, weaknesses,
+    and career readiness issues, written entirely in Thai (ภาษาไทย).
+  agent: career_profile_analyst
+
+analyze_gap_task:
+  description: >
+    Compare the learner's current self-assessment: {self_assessment}
+    with the required qualifications: {required_qualifications}.
+    Identify competency gaps and priority areas.
+    Write your entire answer in Thai (ตอบเป็นภาษาไทยทั้งหมด).
+  expected_output: >
+    A gap analysis table showing required qualifications, current level,
+    target level, gap level, and priority, written entirely in Thai (ภาษาไทย).
+  agent: qualification_gap_analyst
+
+create_development_plan_task:
+  description: >
+    Create an individual career development plan for {target_career}
+    based on the learner profile, competency gaps, and development priorities.
+    Write your entire answer in Thai (ตอบเป็นภาษาไทยทั้งหมด).
+  expected_output: >
+    A practical development plan with development goals, activities,
+    learning channels, timeline, evidence, and expected outcomes,
+    written entirely in Thai (ภาษาไทย).
+  agent: development_plan_designer
+
+write_final_report_task:
+  description: >
+    Write a final report summarizing the career analysis, qualification gap analysis,
+    self-assessment suggestions, and individual development plan.
+    Write the ENTIRE final report in Thai (เขียนรายงานทั้งหมดเป็นภาษาไทย).
+  expected_output: >
+    A complete report in Thai (ภาษาไทย) with sections: learner profile, target career,
+    required qualifications, gap analysis, development plan, and recommendations.
+  agent: self_assessment_coach
