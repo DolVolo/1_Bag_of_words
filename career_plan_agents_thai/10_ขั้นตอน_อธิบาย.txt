@@ -1,0 +1,181 @@
+คำอธิบาย 10 ขั้นตอนการเรียนรู้ CrewAI
+อ้างอิงจากโปรเจกต์จริง: career_plan_agents_thai
+======================================================
+
+หมายเหตุ: เอกสารนี้อธิบายลำดับการสอน 10 ข้อ (ดูต้นฉบับที่ /Users/macbookpro14/crewai/crewai.md
+หัวข้อ "Part G: แนะนำ workflow สำหรับการสอน") โดยจับคู่แต่ละข้อเข้ากับไฟล์จริงในโปรเจกต์
+career_plan_agents_thai เพื่อให้เห็นว่าของจริงอยู่ตรงไหน ทำอะไรไปแล้วบ้าง
+
+
+1. อธิบาย Agent / Task / Crew / LLM
+------------------------------------
+ในโปรเจกต์นี้ (src/career_plan_agents_thai/) มี 4 Agent เรียงทำงานต่อกันแบบ sequential
+กำหนดไว้ที่ config/agents.yaml และ config/tasks.yaml แล้วประกอบร่างใน crew.py:
+
+  Agent (ใคร)                    -> Task (ทำอะไร)
+  career_profile_analyst         -> analyze_profile_task     วิเคราะห์โปรไฟล์ผู้เรียน
+  qualification_gap_analyst      -> analyze_gap_task          หาช่องว่างทักษะ
+  development_plan_designer      -> create_development_plan_task  ออกแบบแผนพัฒนา
+  self_assessment_coach          -> write_final_report_task   เขียนรายงานสรุป
+
+Crew = กลุ่ม Agent+Task ทั้งหมดนี้ รันแบบ Process.sequential (ทำทีละคน ส่งงานต่อกันเป็นทอด)
+ดูได้ที่ฟังก์ชัน crew() ท้ายไฟล์ crew.py
+
+LLM = โมเดลภาษาที่แต่ละ Agent ใช้ตอบ กำหนดจากไฟล์ .env ผ่านฟังก์ชัน build_llm()
+ในไฟล์เดียวกัน (อ่านตัวแปร MODEL / OLLAMA_BASE_URL แล้วสร้าง object LLM ของ crewai)
+
+
+2. ติดตั้ง uv และ CrewAI
+--------------------------
+เครื่องนี้ (macOS) ติดตั้งไว้แล้ว ใช้คำสั่งตรวจสอบ:
+
+  uv --version
+  crewai --version
+
+ถ้ายังไม่มี uv ติดตั้งด้วย:
+
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+
+จากนั้นติดตั้ง CrewAI CLI:
+
+  uv tool install crewai
+
+
+3. สร้างโปรเจกต์ JSON-first ผ่าน CLI
+---------------------------------------
+ขั้นนี้ทำไปแล้วกับโปรเจกต์ต้นทาง "career_plan_agents" (อยู่ข้างๆ โฟลเดอร์นี้ ที่
+~/crewai/career_plan_agents) ซึ่งสร้างด้วย:
+
+  crewai create crew career_plan_agents
+
+โครงสร้างที่ได้เป็นแบบ JSON-first (crew.jsonc, agents/, tools/, skills/)
+ส่วน career_plan_agents_thai ที่กำลังดูอยู่นี้ เป็นแบบ "classic" (src/ + config/*.yaml)
+ที่แตกออกมาจาก career_plan_agents_classic อีกที แล้วเพิ่มคำสั่งภาษาไทยเข้าไป
+
+
+4. รันตัวอย่างด้วย Gemini
+----------------------------
+โปรเจกต์นี้ตั้งค่า .env ให้ใช้ Gemini เป็นค่า default (ACTIVE) อยู่แล้ว:
+
+  GEMINI_API_KEY=...
+  GOOGLE_API_KEY=...
+  MODEL=gemini/gemini-flash-lite-latest
+
+รันด้วยคำสั่ง:
+
+  cd ~/crewai/career_plan_agents_thai
+  uv sync
+  uv run career_plan_agents_thai
+
+หมายเหตุ: รุ่น gemini-2.0-flash และ gemini-2.5-flash เคยเจอ error (429 โควตาเต็ม / 404 ปิดสิทธิ์
+ผู้ใช้ใหม่) จึงเปลี่ยนมาใช้ gemini-flash-lite-latest ซึ่งมี free tier ให้ผู้ใช้ใหม่จริง
+
+
+5. เปลี่ยนมาใช้ Ollama local
+-------------------------------
+ใน .env มีบรรทัด Ollama เตรียมไว้แล้วแต่ถูก comment (#) ปิดอยู่ วิธีสลับ:
+
+  1) ใส่ # หน้า 3 บรรทัดของ Gemini (GEMINI_API_KEY, GOOGLE_API_KEY, MODEL=gemini/...)
+  2) ลบ # ออกจาก 2 บรรทัดด้านล่าง:
+       MODEL=ollama/llama3:latest
+       OLLAMA_BASE_URL=http://localhost:11434
+  3) ตรวจว่า Ollama server รันอยู่และมีโมเดล:
+       ollama list
+       curl http://localhost:11434/api/tags
+  4) รันเหมือนเดิม: uv run career_plan_agents_thai
+
+(โปรเจกต์พี่น้อง career_plan_agents ใช้ Ollama local เป็นหลักอยู่แล้ว และรันสำเร็จไปแล้ว
+ผลลัพธ์อยู่ที่ career_plan_agents/output/career_plan_report.md)
+
+
+6. อธิบาย error 403 และการกำหนด base_url
+--------------------------------------------
+Error ที่เจอบ่อยเวลาใช้ Ollama:
+
+  Error code: 403 - {'error': 'this model requires a subscription, upgrade for access...'}
+
+สาเหตุ: ชื่อโมเดลลงท้าย ":cloud" (เช่น minimax-m2.7:cloud) ทำให้ไปเรียก Ollama Cloud
+แทนที่จะเรียกเครื่อง local ของเราเอง ซึ่งต้องเสียเงิน/สมัครสมาชิกเพิ่ม
+
+วิธีป้องกันในโค้ด: ฟังก์ชัน build_llm() ใน crew.py ของโปรเจกต์นี้เช็คว่าถ้า MODEL ขึ้นต้นด้วย
+"ollama/" จะบังคับใส่ base_url="http://localhost:11434" เสมอ (อ่านจาก OLLAMA_BASE_URL ใน .env)
+เพื่อให้คำขอวิ่งไปที่เครื่อง local เท่านั้น ไม่มีทางหลุดไปเรียก cloud โดยไม่ตั้งใจ
+
+
+7. สร้าง classic project พร้อม crew.py
+------------------------------------------
+โปรเจกต์นี้เป็นตัวอย่าง classic project ที่สมบูรณ์ โครงสร้างจริง:
+
+  career_plan_agents_thai/
+  ├── .env
+  ├── pyproject.toml
+  └── src/career_plan_agents_thai/
+      ├── __init__.py
+      ├── main.py          <- ตั้งค่า input ตัวอย่าง แล้วเรียก crew().kickoff()
+      ├── crew.py          <- นิยาม Agent/Task/Crew ด้วย @CrewBase, @agent, @task, @crew
+      ├── api.py           <- ห่อเป็น REST API (ดูข้อ 10)
+      └── config/
+          ├── agents.yaml
+          └── tasks.yaml
+
+จุดสำคัญของ crew.py: ใช้ decorator @CrewBase ครอบคลาส แล้ว agents_config / tasks_config
+ชี้ไปที่ไฟล์ yaml สองไฟล์ด้านบน โค้ด python เองไม่มี prompt ฝังตรงๆ เลย
+
+
+8. เพิ่ม agents.yaml และ tasks.yaml
+---------------------------------------
+หัวใจของโปรเจกต์ "ภาษาไทย" นี้อยู่ตรงนี้ — ควบคุมภาษาผลลัพธ์ผ่าน "prompt" ไม่ใช่โค้ด:
+
+  config/agents.yaml  -> ทุก agent มีท้าย backstory ว่า
+    "IMPORTANT: You always write ALL of your ... output in Thai (ภาษาไทย)."
+
+  config/tasks.yaml   -> ทุก task มีใน description และ expected_output ว่า
+    "Write your entire answer in Thai (ตอบเป็นภาษาไทยทั้งหมด)."
+
+ผลคือ Gemini/Ollama ตอบเป็นภาษาไทยล้วน โดยไม่ต้องแก้ crew.py แม้แต่บรรทัดเดียว
+(สลับภาษาได้แค่แก้ข้อความใน .yaml สองไฟล์นี้)
+
+
+9. สร้าง Career Plan report
+--------------------------------
+main.py กำหนด input ตัวอย่าง 4 ค่า (learner_profile, target_career, self_assessment,
+required_qualifications) แล้วสั่ง kickoff() ให้ 4 agent ทำงานต่อกัน
+
+task สุดท้าย (write_final_report_task) ตั้ง output_file="output/career_plan_report.md" ไว้
+ดังนั้นรายงานฉบับสมบูรณ์ภาษาไทยจะถูกเขียนไฟล์ให้อัตโนมัติที่:
+
+  career_plan_agents_thai/output/career_plan_report.md
+
+(ไฟล์นี้ commit และ push ขึ้น GitHub แล้ว เพื่อให้อาจารย์เห็น output จริงโดยไม่ต้องรันเอง)
+
+
+10. ต่อ REST API หรือ Quasar frontend ภายหลัง
+--------------------------------------------------
+โปรเจกต์นี้เตรียม REST API ไว้แล้วที่ src/career_plan_agents_thai/api.py (FastAPI):
+
+  รันเซิร์ฟเวอร์:
+    uv run serve
+    (หรือ uv run uvicorn career_plan_agents_thai.api:app --reload)
+    -> เปิดที่ http://localhost:8000  เอกสาร API อัตโนมัติที่ /docs
+
+  เรียกใช้งาน:
+    curl -X POST http://localhost:8000/career-plan \
+      -H "Content-Type: application/json" -d '{"target_career":"Data Scientist"}'
+    (ฟิลด์ไหนไม่ส่งมา จะใช้ค่าตัวอย่างเดิมจาก main.py แทน)
+
+  หรือเปิดไฟล์ web/index.html ในเบราว์เซอร์ เป็นหน้าเว็บทดสอบง่ายๆ ที่ยิง fetch() ไปที่ API นี้
+
+  ขั้นต่อไป (ยังไม่ทำ): เอา endpoint POST /career-plan นี้ไปต่อกับ frontend framework อื่น
+  เช่น Quasar (Vue) — แค่เปลี่ยนจาก fetch ธรรมดาใน web/index.html ไปเป็น component ของ Quasar
+  ที่ยิง request ไป http://localhost:8000/career-plan แล้วเอา response (รายงานภาษาไทย) มาแสดงผล
+  CORS เปิดกว้าง (allow_origins=["*"]) ไว้แล้วใน api.py สำหรับตอน dev เพื่อให้ frontend คนละ
+  origin เรียกได้เลย (ตอน production ควรจำกัด origin ให้แคบลง)
+
+
+สรุปคำสั่งที่ใช้บ่อย (macOS)
+==============================
+  cd ~/crewai/career_plan_agents_thai
+  uv sync                          # ติดตั้ง dependency
+  uv run career_plan_agents_thai   # รัน crew ครั้งเดียว ได้ output/career_plan_report.md
+  uv run serve                     # เปิดเป็น REST API ที่ :8000
+  ollama list                      # ดูโมเดล Ollama ที่มีในเครื่อง (เผื่อสลับไปใช้ local)
