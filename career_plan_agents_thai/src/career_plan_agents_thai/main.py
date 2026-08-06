@@ -4,22 +4,22 @@ from career_plan_agents_thai.crew import CareerPlanAgents
 def run():
     inputs = {
         "learner_profile": (
-            "A Computer Science student with basic skills in Python, HTML, "
-            "JavaScript, and databases. Interested in becoming a Software Developer, "
-            "but needs improvement in real-world project experience, teamwork, "
-            "Git/GitHub, and system design."
+            "นักศึกษาสาขาวิทยาการคอมพิวเตอร์ มีทักษะพื้นฐานด้าน Python, HTML, "
+            "JavaScript และฐานข้อมูล สนใจประกอบอาชีพนักพัฒนาซอฟต์แวร์ "
+            "แต่ยังต้องพัฒนาด้านประสบการณ์ทำโปรเจกต์จริง การทำงานเป็นทีม "
+            "การใช้ Git/GitHub และการออกแบบระบบ"
         ),
-        "target_career": "Software Developer",
+        "target_career": "นักพัฒนาซอฟต์แวร์ (Software Developer)",
         "self_assessment": (
-            "Python 3/5, HTML 3/5, JavaScript 2/5, Database 2/5, "
-            "Git/GitHub 1/5, Web Development 2/5, Software Engineering 2/5, "
-            "System Design 1/5, Problem Solving 3/5, Teamwork 3/5, Communication 3/5."
+            "Python 3/5, HTML 3/5, JavaScript 2/5, ฐานข้อมูล 2/5, "
+            "Git/GitHub 1/5, การพัฒนาเว็บ 2/5, วิศวกรรมซอฟต์แวร์ 2/5, "
+            "การออกแบบระบบ 1/5, การแก้ปัญหา 3/5, การทำงานเป็นทีม 3/5, การสื่อสาร 3/5"
         ),
         "required_qualifications": (
-            "Programming in Python or JavaScript, database knowledge, Git/GitHub, "
-            "web application development, SDLC understanding, problem-solving, "
-            "basic system design, teamwork, communication, and real-world project "
-            "development skills."
+            "การเขียนโปรแกรมด้วย Python หรือ JavaScript, ความรู้ด้านฐานข้อมูล, "
+            "การใช้ Git/GitHub, การพัฒนาเว็บแอปพลิเคชัน, ความเข้าใจวงจรการพัฒนา "
+            "ซอฟต์แวร์ (SDLC), การแก้ปัญหา, การออกแบบระบบเบื้องต้น, "
+            "การทำงานเป็นทีม, การสื่อสาร และทักษะการพัฒนาโปรเจกต์ในสถานการณ์จริง"
         ),
     }
 
